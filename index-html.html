@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8f9fa;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #0052cc, #0747a6);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .chat-header .icon {
+            font-size: 20px;
+        }
+        
+        .chat-header .title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .context-info {
+            background: #e3fcef;
+            border: 1px solid #36b37e;
+            padding: 12px 20px;
+            color: #006644;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-height: calc(100vh - 140px);
+        }
+        
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: white;
+            margin: 0 10px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .message.user {
+            flex-direction: row-reverse;
+        }
+        
+        .message.user .message-content {
+            background: #0052cc;
+            color: white;
+            border-radius: 18px 18px 4px 18px;
+        }
+        
+        .message.assistant .message-content {
+            background: #f4f5f7;
+            color: #172b4d;
+            border-radius: 18px 18px 18px 4px;
+        }
+        
+        .message-content {
+            padding: 12px 16px;
+            max-width: 80%;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+        
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        .message.user .message-avatar {
+            background: #0052cc;
+            color: white;
+        }
+        
+        .message.assistant .message-avatar {
+            background: #36b37e;
+            color: white;
+        }
+        
+        .input-container {
+            padding: 16px 20px;
+            background: white;
+            border-top: 1px solid #e1e5e9;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 24px;
+            font-size: 14px;
+            resize: none;
+            min-height: 44px;
+            max-height: 120px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .chat-input:focus {
+            border-color: #0052cc;
+        }
+        
+        .send-button {
+            background: #0052cc;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 16px;
+        }
+        
+        .send-button:hover {
+            background: #0747a6;
+        }
+        
+        .send-button:disabled {
+            background: #a5adba;
+            cursor: not-allowed;
+        }
+        
+        .status-indicator {
+            padding: 8px 20px;
+            background: #e3fcef;
+            border-left: 4px solid #36b37e;
+            font-size: 13px;
+            color: #006644;
+            display: none;
+        }
+        
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 16px;
+            color: #5e6c84;
+            font-style: italic;
+        }
+        
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #5e6c84;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            padding: 0 20px 16px;
+            flex-wrap: wrap;
+        }
+        
+        .quick-action {
+            background: white;
+            border: 1px solid #e1e5e9;
+            border-radius: 16px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #5e6c84;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quick-action:hover {
+            background: #f4f5f7;
+            border-color: #0052cc;
+            color: #0052cc;
+        }
+        
+        .error-message {
+            background: #ffebe6;
+            border: 1px solid #ff5630;
+            color: #bf2600;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-header">
+        <span class="icon">🤖</span>
+        <span class="title">AI Chat Assistant</span>
+    </div>
+    
+    <div class="context-info" id="contextInfo">
+        <strong>Context:</strong> <span id="contextText"></span>
+    </div>
+    
+    <div class="status-indicator" id="statusIndicator">
+        Ready to help with Jira operations
+    </div>
+    
+    <div class="quick-actions">
+        <div class="quick-action" onclick="quickAction('List my open tickets')">📋 My Open Tickets</div>
+        <div class="quick-action" onclick="quickAction('Create a new task')">➕ Create Task</div>
+        <div class="quick-action" onclick="quickAction('Show project summary')">📊 Project Summary</div>
+        <div class="quick-action" onclick="quickAction('Help me with bulk operations')">🔄 Bulk Operations</div>
+    </div>
+    
+    <div class="chat-container">
+        <div class="messages-container" id="messagesContainer">
+            <div class="message assistant">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    Hi! I'm your AI-powered Jira assistant. I can help you with:<br>
+                    • Creating and updating tickets<br>
+                    • Bulk operations on multiple tickets<br>
+                    • Status transitions and assignments<br>
+                    • Project management tasks<br><br>
+                    What would you like me to help you with today?
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="input-container">
+        <div class="input-wrapper">
+            <textarea 
+                id="chatInput" 
+                class="chat-input" 
+                placeholder="Ask me to help with Jira tasks..."
+                rows="1"
+            ></textarea>
+            <button id="sendButton" class="send-button" onclick="sendMessage()">
+                ➤
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            webhookUrl: 'https://6a6757cd7503.ngrok-free.app/webhook-test/4c31234e-6acc-4b6d-9398-d25bdfac675c',
+            maxRetries: 3,
+            timeout: 30000
+        };
+
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const issueKey = urlParams.get('issueKey');
+        const projectKey = urlParams.get('projectKey');
+        
+        // Initialize context
+        let sessionId = `jira-${Date.now()}`;
+        let messageHistory = [];
+
+        // Initialize app
+        function init() {
+            setupContext();
+            setupEventListeners();
+            showStatus('Ready to help with Jira operations', 'success');
+        }
+
+        function setupContext() {
+            const contextInfo = document.getElementById('contextInfo');
+            const contextText = document.getElementById('contextText');
+            
+            if (issueKey || projectKey) {
+                let context = '';
+                if (issueKey) context += `Issue: ${issueKey}`;
+                if (projectKey) context += `${context ? ', ' : ''}Project: ${projectKey}`;
+                
+                contextText.textContent = context;
+                contextInfo.style.display = 'block';
+            }
+        }
+
+        function setupEventListeners() {
+            const input = document.getElementById('chatInput');
+            
+            // Auto-resize textarea
+            input.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+            
+            // Enter to send (Shift+Enter for new line)
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        }
+
+        function quickAction(message) {
+            document.getElementById('chatInput').value = message;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Disable input
+            input.disabled = true;
+            document.getElementById('sendButton').disabled = true;
+            
+            // Add user message
+            addMessage('user', message);
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Show typing indicator
+            const typingId = addTypingIndicator();
+            
+            try {
+                showStatus('Processing your request...', 'info');
+                const response = await callWebhook(message);
+                removeMessage(typingId);
+                
+                if (response.success) {
+                    addMessage('assistant', response.message);
+                    showStatus('Response received successfully', 'success');
+                } else {
+                    addMessage('assistant', `I encountered an issue: ${response.error}. Please try rephrasing your request or check if the service is available.`);
+                    showStatus('Request failed - please try again', 'error');
+                }
+            } catch (error) {
+                removeMessage(typingId);
+                console.error('Chat error:', error);
+                addMessage('assistant', `I'm having trouble connecting to the service. Please check your connection and try again. Error: ${error.message}`);
+                showStatus('Connection error - please retry', 'error');
+            } finally {
+                // Re-enable input
+                input.disabled = false;
+                document.getElementById('sendButton').disabled = false;
+                input.focus();
+            }
+        }
+
+        async function callWebhook(message) {
+            const payload = {
+                chatInput: message,
+                sessionId: sessionId,
+                issueKey: issueKey,
+                projectKey: projectKey,
+                timestamp: new Date().toISOString()
+            };
+
+            for (let attempt = 1; attempt <= CONFIG.maxRetries; attempt++) {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), CONFIG.timeout);
+                    
+                    const response = await fetch(CONFIG.webhookUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
+                    });
+                    
+                    clearTimeout(timeoutId);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    const result = await response.text();
+                    
+                    // Store in message history
+                    messageHistory.push({ user: message, assistant: result, timestamp: new Date() });
+                    
+                    return {
+                        success: true,
+                        message: result || 'Request processed successfully, but no response received.'
+                    };
+                    
+                } catch (error) {
+                    console.warn(`Attempt ${attempt} failed:`, error.message);
+                    
+                    if (attempt === CONFIG.maxRetries) {
+                        return {
+                            success: false,
+                            error: `Failed after ${CONFIG.maxRetries} attempts. ${error.message}`
+                        };
+                    }
+                    
+                    // Wait before retry
+                    await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+                }
+            }
+        }
+
+        function addMessage(type, content) {
+            const container = document.getElementById('messagesContainer');
+            const messageId = `msg-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.id = messageId;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = type === 'user' ? '👤' : '🤖';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = formatMessage(content);
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(contentDiv);
+            container.appendChild(messageDiv);
+            
+            // Auto-scroll to bottom
+            container.scrollTop = container.scrollHeight;
+            
+            return messageId;
+        }
+
+        function addTypingIndicator() {
+            const container = document.getElementById('messagesContainer');
+            const typingId = `typing-${Date.now()}`;
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message assistant';
+            messageDiv.id = typingId;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = '🤖';
+            
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'loading';
+            loadingDiv.innerHTML = `
+                <span>AI is thinking</span>
+                <div class="typing-indicator">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            `;
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(loadingDiv);
+            container.appendChild(messageDiv);
+            
+            container.scrollTop = container.scrollHeight;
+            
+            return typingId;
+        }
+
+        function removeMessage(messageId) {
+            const element = document.getElementById(messageId);
+            if (element) {
+                element.remove();
+            }
+        }
+
+        function formatMessage(content) {
+            // Convert line breaks
+            content = content.replace(/\n/g, '<br>');
+            
+            // Format ticket references
+            content = content.replace(/\b([A-Z]+-\d+)\b/g, '<strong style="color: #0052cc;">$1</strong>');
+            
+            // Format success/failure indicators
+            content = content.replace(/✅/g, '<span style="color: #36b37e;">✅</span>');
+            content = content.replace(/❌/g, '<span style="color: #ff5630;">❌</span>');
+            content = content.replace(/⚠️/g, '<span style="color: #ff8b00;">⚠️</span>');
+            
+            return content;
+        }
+
+        function showStatus(message, type = 'info') {
+            const indicator = document.getElementById('statusIndicator');
+            indicator.textContent = message;
+            indicator.className = `status-indicator ${type}`;
+            indicator.style.display = 'block';
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                indicator.style.display = 'none';
+            }, 5000);
+        }
+
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', init);
+        
+        // Handle visibility change to reconnect if needed
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                showStatus('Ready to help with Jira operations', 'success');
+            }
+        });
+    </script>
+</body>
+</html>

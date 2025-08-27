@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8f9fa;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .project-header {
+            background: linear-gradient(135deg, #0052cc, #0747a6);
+            color: white;
+            padding: 24px 32px;
+        }
+        
+        .project-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        
+        .project-icon {
+            font-size: 32px;
+        }
+        
+        .project-details h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .project-key {
+            font-size: 14px;
+            opacity: 0.9;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        
+        .project-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .content-area {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            height: 600px;
+        }
+        
+        .sidebar {
+            background: #f8f9fa;
+            border-right: 1px solid #e1e5e9;
+            padding: 24px;
+            overflow-y: auto;
+        }
+        
+        .sidebar h3 {
+            color: #172b4d;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .quick-actions {
+            list-style: none;
+            margin-bottom: 24px;
+        }
+        
+        .quick-actions li {
+            margin-bottom: 6px;
+        }
+        
+        .quick-action {
+            display: block;
+            width: 100%;
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #e1e5e9;
+            border-radius: 6px;
+            color: #172b4d;
+            text-decoration: none;
+            font-size: 13px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .quick-action:hover {
+            background: #e9f2ff;
+            border-color: #0052cc;
+            color: #0052cc;
+        }
+        
+        .chat-section {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e1e5e9;
+            background: white;
+        }
+        
+        .chat-title {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            gap: 12px;
+        }
+        
+        .chat-title h2 {
+            color: #172b4d;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .context-badge {
+            background: #e3fcef;
+            color: #006644;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px 24px;
+            background: white;
+        }
+        
+        .message {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .message.user {
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        
+        .message.user .message-avatar {
+            background: #0052cc;
+            color: white;
+        }
+        
+        .message.assistant .message-avatar {
+            background: #36b37e;
+            color: white;
+        }
+        
+        .message-content {
+            max-width: 75%;
+            background: #f4f5f7;
+            padding: 12px 16px;
+            border-radius: 16px;
+            color: #172b4d;
+            line-height: 1.4;
+            font-size: 14px;
+        }
+        
+        .message.user .message-content {
+            background: #0052cc;
+            color: white;
+            border-radius: 16px 16px 4px 16px;
+        }
+        
+        .message.assistant .message-content {
+            border-radius: 16px 16px 16px 4px;
+        }
+        
+        .input-section {
+            padding: 20px 24px;
+            border-top: 1px solid #e1e5e9;
+            background: white;
+        }
+        
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 20px;
+            font-size: 14px;
+            resize: none;
+            min-height: 40px;
+            max-height: 100px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .chat-input:focus {
+            border-color: #0052cc;
+        }
+        
+        .send-button {
+            background: #0052cc;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+        
+        .send-button:hover {
+            background: #0747a6;
+        }
+        
+        .send-button:disabled {
+            background: #a5adba;
+            cursor: not-allowed;
+        }
+        
+        .welcome-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: #5e6c84;
+        }
+        
+        .welcome-state h3 {
+            color: #172b4d;
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+        
+        .project-capabilities {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .capability-card {
+            background: #f8f9fa;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .capability-card:hover {
+            background: #e9f2ff;
+            border-color: #0052cc;
+        }
+        
+        .capability-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .capability-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: #172b4d;
+            margin-bottom: 4px;
+        }
+        
+        .capability-desc {
+            font-size: 11px;
+            color: #5e6c84;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 12px 24px;
+            color: #5e6c84;
+            font-size: 13px;
+            font-style: italic;
+        }
+        
+        @media (max-width: 768px) {
+            .content-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid #e1e5e9;
+                max-height: 200px;
+            }
+            
+            .project-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="project-header">
+            <div class="project-info">
+                <span class="project-icon">📂</span>
+                <div class="project-details">
+                    <h1 id="projectName">Loading Project...</h1>
+                    <span class="project-key" id="projectKey">...</span>
+                </div>
+            </div>
+            
+            <div class="project-stats">
+                <div class="stat-card">
+                    <span class="stat-number" id="openTickets">0</span>
+                    <span class="stat-label">Open</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="inProgressTickets">0</span>
+                    <span class="stat-label">In Progress</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="resolvedTickets">0</span>
+                    <span class="stat-label">Resolved</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" id="totalTickets">0</span>
+                    <span class="stat-label">Total</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content-area">
+            <div class="sidebar">
+                <h3>Quick Actions</h3>
+                <ul class="quick-actions">
+                    <li><a class="quick-action" onclick="quickCommand('Show all open tickets in this project')">📋 Open Tickets</a></li>
+                    <li><a class="quick-action" onclick="quickCommand('Create new task for this project')">➕ New Task</a></li>
+                    <li><a class="quick-action" onclick="quickCommand('Show tickets assigned to me in this project')">👤 My Tasks</a></li>
+                    <li><a class="quick-action" onclick="quickCommand('Generate project status report')">📊 Status Report</a></li>
+                    <li><a class="quick-action" onclick="quickCommand('Find high priority tickets')">🚨 High Priority</a></li>
+                    <li><a class="quick-action" onclick="quickCommand('Show recent activity in project')">📅 Recent Activity</a></li>
+                </ul>
+                
+                <h3>Bulk Operations</h3>
+                <ul class="quick-actions">
+                    <li><a class="quick-action" onclick="quickCommand('Update multiple tickets in this project')">🔄 Batch Update</a></li>
+                    <li><a class="quick-action" onclick="quickCommand('Close all resolved tickets')">✅ Close Resolved</a></li>
+                    <li><a class="quick-action" onclick="quickCommand('Reassign unassigned tickets')">👥 Auto-assign</a></li>
+                    <li><a class="quick-action" onclick="quickCommand('Update priorities based on deadlines')">⚡ Priority Update</a></li>
+                </ul>
+                
+                <h3>Analysis</h3>
+                <ul class="quick-actions">
+                    <li><a class="quick-action" onclick="quickCommand('Analyze project completion trends')">📈 Trends</a></li>
+                    <li><a class="quick-action" onclick="quickCommand('Find bottlenecks in workflow')">🔍 Bottlenecks</a></li>
+                    <li><a class="quick-action" onclick="quickCommand('Compare with previous sprint')">📊 Sprint Compare</a></li>
+                </ul>
+            </div>
+            
+            <div class="chat-section">
+                <div class="chat-header">
+                    <div class="chat-title">
+                        <h2>🤖 Project AI Assistant</h2>
+                        <span class="context-badge" id="contextBadge">Project Context Active</span>
+                    </div>
+                </div>
+                
+                <div class="messages-area" id="messagesArea">
+                    <div class="welcome-state">
+                        <h3>Project-Focused AI Assistant</h3>
+                        <p>I'm here to help you manage this specific project. I have access to all project data and can perform targeted operations.</p>
+                        
+                        <div class="project-capabilities">
+                            <div class="capability-card" onclick="quickCommand('Show project overview and health metrics')">
+                                <span class="capability-icon">📊</span>
+                                <div class="capability-title">Project Health</div>
+                                <div class="capability-desc">Overview & metrics</div>
+                            </div>
+                            <div class="capability-card" onclick="quickCommand('Help me organize and prioritize tickets')">
+                                <span class="capability-icon">🎯</span>
+                                <div class="capability-title">Prioritization</div>
+                                <div class="capability-desc">Smart task ordering</div>
+                            </div>
+                            <div class="capability-card" onclick="quickCommand('Analyze team workload distribution')">
+                                <span class="capability-icon">👥</span>
+                                <div class="capability-title">Team Analysis</div>
+                                <div class="capability-desc">Workload insights</div>
+                            </div>
+                            <div class="capability-card" onclick="quickCommand('Set up automation rules for this project')">
+                                <span class="capability-icon">⚙️</span>
+                                <div class="capability-title">Automation</div>
+                                <div class="capability-desc">Smart workflows</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="typing-indicator" id="typingIndicator">
+                    🤖 Processing your request...
+                </div>
+                
+                <div class="input-section">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="chatInput" 
+                            class="chat-input" 
+                            placeholder="Ask me about this project's tickets, team, progress..."
+                            rows="1"
+                        ></textarea>
+                        <button id="sendButton" class="send-button" onclick="sendMessage()">
+                            ➤
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            webhookUrl: 'https://6a6757cd7503.ngrok-free.app/webhook-test/4c31234e-6acc-4b6d-9398-d25bdfac675c',
+            maxRetries: 3,
+            timeout: 30000
+        };
+
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const projectKey = urlParams.get('projectKey') || 'KAN';
+        
+        let sessionId = `project-${projectKey}-${Date.now()}`;
+        let messageHistory = [];
+
+        // Initialize the application
+        function init() {
+            loadProjectInfo();
+            setupEventListeners();
+            loadProjectStats();
+        }
+
+        function loadProjectInfo() {
+            document.getElementById('projectKey').textContent = projectKey;
+            
+            // Set project name based on key (in real app, fetch from API)
+            const projectNames = {
+                'KAN': 'My Kanban Project',
+                'SUP': 'Support Project',
+                'DEV': 'Development Project'
+            };
+            
+            document.getElementById('projectName').textContent = projectNames[projectKey] || `${projectKey} Project`;
+            document.getElementById('contextBadge').textContent = `${projectKey} Context Active`;
+        }
+
+        function setupEventListeners() {
+            const input = document.getElementById('chatInput');
+            
+            // Auto-resize textarea
+            input.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+            });
+            
+            // Enter to send (Shift+Enter for new line)
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        }
+
+        function loadProjectStats() {
+            // Simulate loading project stats (replace with actual API calls)
+            setTimeout(() => {
+                document.getElementById('openTickets').textContent = '12';
+                document.getElementById('inProgressTickets').textContent = '8';
+                document.getElementById('resolvedTickets').textContent = '45';
+                document.getElementById('totalTickets').textContent = '65';
+            }, 1000);
+        }
+
+        function quickCommand(command) {
+            document.getElementById('chatInput').value = command;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Hide welcome message
+            const welcomeMsg = document.querySelector('.welcome-state');
+            if (welcomeMsg) welcomeMsg.style.display = 'none';
+
+            // Disable input
+            input.disabled = true;
+            document.getElementById('sendButton').disabled = true;
+            
+            // Add user message
+            addMessage('user', message);
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Show typing indicator
+            showTyping();
+            
+            try {
+                const response = await callWebhook(message);
+                hideTyping();
+                
+                if (response.success) {
+                    addMessage('assistant', response.message);
+                } else {
+                    addMessage('assistant', `I encountered an issue: ${response.error}. Please try rephrasing your request or check if the service is available.`);
+                }
+            } catch (error) {
+                hideTyping();
+                console.error('Project chat error:', error);
+                addMessage('assistant', `I'm having trouble connecting to the service. Please check your connection and try again.`);
+            } finally {
+                // Re-enable input
+                input.disabled = false;
+                document.getElementById('sendButton').disabled = false;
+                input.focus();
+            }
+        }
+
+        async function callWebhook(message) {
+            const payload = {
+                chatInput: message,
+                sessionId: sessionId,
+                projectKey: projectKey,
+                context: 'project',
+                timestamp: new Date().toISOString()
+            };
+
+            for (let attempt = 1; attempt <= CONFIG.maxRetries; attempt++) {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), CONFIG.timeout);
+                    
+                    const response = await fetch(CONFIG.webhookUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
+                    });
+                    
+                    clearTimeout(timeoutId);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    
+                    const result = await response.text();
+                    
+                    messageHistory.push({ 
+                        user: message, 
+                        assistant: result, 
+                        timestamp: new Date(),
+                        context: 'project',
+                        projectKey: projectKey
+                    });
+                    
+                    return {
+                        success: true,
+                        message: result || 'Request processed successfully.'
+                    };
+                    
+                } catch (error) {
+                    console.warn(`Attempt ${attempt} failed:`, error.message);
+                    
+                    if (attempt === CONFIG.maxRetries) {
+                        return {
+                            success: false,
+                            error: error.message
+                        };
+                    }
+                    
+                    await new Promise(resolve => setTimeout(resolve, 1000 * attempt));
+                }
+            }
+        }
+
+        function addMessage(type, content) {
+            const container = document.getElementById('messagesArea');
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = type === 'user' ? '👤' : '🤖';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = formatMessage(content);
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(contentDiv);
+            container.appendChild(messageDiv);
+            
+            // Auto-scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function formatMessage(content) {
+            // Convert line breaks
+            content = content.replace(/\n/g, '<br>');
+            
+            // Format ticket references
+            content = content.replace(/\b([A-Z]+-\d+)\b/g, '<strong style="color: #0052cc;">$1</strong>');
+            
+            // Format status indicators
+            content = content.replace(/✅/g, '<span style="color: #36b37e;">✅</span>');
+            content = content.replace(/❌/g, '<span style="color: #ff5630;">❌</span>');
+            content = content.replace(/⚠️/g, '<span style="color: #ff8b00;">⚠️</span>');
+            
+            return content;
+        }
+
+        function showTyping() {
+            document.getElementById('typingIndicator').style.display = 'block';
+        }
+
+        function hideTyping() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
